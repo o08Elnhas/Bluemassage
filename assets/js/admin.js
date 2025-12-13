@@ -1,42 +1,30 @@
-// assets/js/admin.js
+// assets/js/admin.js - Bootstrap 5 Compatible
 document.addEventListener('DOMContentLoaded', function() {
-    // تهيئة التواريخ
-    initDatePickers();
-    
-    // تهيئة جداول البيانات
-    initDataTables();
-    
-    // معالجة النماذج
+    // Initialize features
+    initSidebar();
     initForms();
-    
-    // تحديث العدادات
-    updateCounters();
-    
-    // تفعيل الحذف مع التأكيد
     initDeleteButtons();
+    updateCounters();
 });
 
-function initDatePickers() {
-    // تفعيل انتقاء التواريخ
-    const dateInputs = document.querySelectorAll('input[type="date"]');
-    dateInputs.forEach(input => {
-        input.min = new Date().toISOString().split('T')[0];
-    });
-}
-
-function initDataTables() {
-    // إذا كانت مكتبة DataTables موجودة
-    if (typeof $.fn.DataTable !== 'undefined') {
-        $('.data-table').DataTable({
-            language: {
-                url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/ar.json'
-            },
-            order: [[0, 'desc']],
-            responsive: true
+/**
+ * Initialize Sidebar Toggle
+ */
+function initSidebar() {
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('adminSidebar');
+    
+    if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', function() {
+            // Bootstrap offcanvas is handled via data-bs-toggle attribute
+            // This is just for reference if custom handling is needed
         });
     }
 }
 
+/**
+ * Initialize Forms with AJAX Submission
+ */
 function initForms() {
     const forms = document.querySelectorAll('.ajax-form');
     forms.forEach(form => {
@@ -47,18 +35,21 @@ function initForms() {
     });
 }
 
+/**
+ * Submit Form via AJAX
+ */
 async function submitForm(form) {
     const formData = new FormData(form);
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerHTML;
     
-    // عرض حالة التحميل
+    // Show loading state
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
     submitBtn.disabled = true;
     
     try {
         const response = await fetch(form.action, {
-            method: form.method,
+            method: form.method || 'POST',
             body: formData
         });
         
@@ -67,14 +58,14 @@ async function submitForm(form) {
         if (result.success) {
             showNotification('تم الحفظ بنجاح', 'success');
             
-            // إعادة التوجيه إذا كان مطلوباً
+            // Redirect if needed
             if (result.redirect) {
                 setTimeout(() => {
                     window.location.href = result.redirect;
                 }, 1500);
             }
             
-            // إعادة تحميل الصفحة إذا كان مطلوباً
+            // Reload if needed
             if (result.reload) {
                 setTimeout(() => {
                     window.location.reload();
@@ -92,6 +83,9 @@ async function submitForm(form) {
     }
 }
 
+/**
+ * Initialize Delete Buttons with Bootstrap Modal Confirmation
+ */
 function initDeleteButtons() {
     const deleteButtons = document.querySelectorAll('.btn-delete');
     deleteButtons.forEach(button => {
@@ -101,24 +95,61 @@ function initDeleteButtons() {
             const itemName = this.getAttribute('data-name') || 'هذا العنصر';
             const deleteUrl = this.getAttribute('data-url');
             
-            Swal.fire({
-                title: 'هل أنت متأكد؟',
-                text: `سيتم حذف ${itemName} ولا يمكن التراجع عن هذا الإجراء`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: 'نعم، احذف',
-                cancelButtonText: 'إلغاء'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    deleteItem(deleteUrl);
-                }
-            });
+            // Use SweetAlert2 if available, otherwise Bootstrap modal
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'هل أنت متأكد؟',
+                    text: `سيتم حذف ${itemName} ولا يمكن التراجع عن هذا الإجراء`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'نعم، احذف',
+                    cancelButtonText: 'إلغاء'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        deleteItem(deleteUrl);
+                    }
+                });
+            } else {
+                // Fallback to Bootstrap Modal
+                showDeleteModal(itemName, deleteUrl);
+            }
         });
     });
 }
 
+/**
+ * Bootstrap Modal Delete Confirmation
+ */
+function showDeleteModal(itemName, deleteUrl) {
+    const modal = document.getElementById('deleteConfirmModal');
+    if (!modal) {
+        console.warn('Delete confirmation modal not found');
+        if (confirm(`سيتم حذف ${itemName} ولا يمكن التراجع عن هذا الإجراء`)) {
+            deleteItem(deleteUrl);
+        }
+        return;
+    }
+    
+    // Update modal content
+    document.getElementById('deleteItemName').textContent = itemName;
+    document.getElementById('confirmDeleteBtn').setAttribute('data-delete-url', deleteUrl);
+    
+    // Show modal using Bootstrap 5
+    const bsModal = new bootstrap.Modal(modal);
+    bsModal.show();
+    
+    // Handle delete confirmation
+    document.getElementById('confirmDeleteBtn').onclick = function() {
+        bsModal.hide();
+        deleteItem(deleteUrl);
+    };
+}
+
+/**
+ * Delete Item via AJAX
+ */
 async function deleteItem(url) {
     try {
         const response = await fetch(url, {
@@ -144,8 +175,11 @@ async function deleteItem(url) {
     }
 }
 
+/**
+ * Update Counters (Optional - if counter API exists)
+ */
 function updateCounters() {
-    // تحديث العدادات كل 30 ثانية
+    // Update counters every 30 seconds if API exists
     setInterval(() => {
         fetch('/api/get-counters.php')
             .then(response => response.json())
@@ -160,6 +194,9 @@ function updateCounters() {
     }, 30000);
 }
 
+/**
+ * Update Individual Counter
+ */
 function updateCounter(elementId, value) {
     const element = document.getElementById(elementId);
     if (element) {
@@ -171,8 +208,11 @@ function updateCounter(elementId, value) {
     }
 }
 
+/**
+ * Show Notification (Toast)
+ */
 function showNotification(message, type = 'info') {
-    // استخدام SweetAlert2 إذا كان موجوداً
+    // Use SweetAlert2 if available
     if (typeof Swal !== 'undefined') {
         const Toast = Swal.mixin({
             toast: true,
@@ -191,12 +231,48 @@ function showNotification(message, type = 'info') {
             title: message
         });
     } else {
-        // بديل بسيط
-        alert(message);
+        // Fallback to Bootstrap Toast
+        showBootstrapToast(message, type);
     }
 }
 
-// دالة لإرسال رسالة واتساب
+/**
+ * Show Bootstrap Toast Notification
+ */
+function showBootstrapToast(message, type = 'info') {
+    const toastContainer = document.getElementById('toastContainer');
+    if (!toastContainer) return;
+    
+    const toastId = 'toast-' + Date.now();
+    const bgClass = type === 'success' ? 'bg-success' : 
+                    type === 'error' ? 'bg-danger' : 'bg-info';
+    
+    const toastHTML = `
+        <div id="${toastId}" class="toast align-items-center ${bgClass} text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    `;
+    
+    toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+    const toastElement = document.getElementById(toastId);
+    const toast = new bootstrap.Toast(toastElement);
+    toast.show();
+    
+    // Remove element after toast is hidden
+    toastElement.addEventListener('hidden.bs.toast', () => {
+        toastElement.remove();
+    });
+}
+
+/**
+ * Send WhatsApp Notification
+ */
 async function sendWhatsAppNotification(bookingId) {
     try {
         const response = await fetch(`/api/send-booking-notification.php?id=${bookingId}`);
@@ -213,7 +289,9 @@ async function sendWhatsAppNotification(bookingId) {
     }
 }
 
-// دالة لتحديث حالة الحجز
+/**
+ * Update Booking Status
+ */
 async function updateBookingStatus(bookingId, status) {
     try {
         const response = await fetch('/api/update-booking-status.php', {

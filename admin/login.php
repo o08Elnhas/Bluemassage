@@ -66,55 +66,151 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تسجيل الدخول - مركز سبأ للمساج</title>
-    <link rel="stylesheet" href="../assets/css/admin.css">
+    
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap RTL CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    
+    <!-- Font Awesome 6.4 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Cairo Font -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
     <style>
-        .alert-error {
-            background-color: #f8d7da;
-            color: #721c24;
-            padding: 10px;
-            border-radius: 5px;
-            margin-bottom: 15px;
-            border: 1px solid #f5c6cb;
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #8B4513 0%, #5D2906 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        .btn-block {
-            display: block;
+        
+        .login-box {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 3rem;
             width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-box h2 {
+            text-align: center;
+            color: #5D2906;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+        
+        .login-box h2 i {
+            font-size: 1.8rem;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #5D2906;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control {
+            border-radius: 0.5rem;
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .form-control:focus {
+            border-color: #8B4513;
+            box-shadow: 0 0 0 0.2rem rgba(139, 69, 19, 0.25);
+        }
+        
+        .btn-primary {
+            background-color: #8B4513;
+            border-color: #8B4513;
+            width: 100%;
+            padding: 0.75rem;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+        
+        .btn-primary:hover {
+            background-color: #5D2906;
+            border-color: #5D2906;
+        }
+        
+        .login-footer {
+            margin-top: 2rem;
+            text-align: center;
+        }
+        
+        .login-footer a {
+            color: #8B4513;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .login-footer a:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
-<body class="login-container">
+<body>
     <div class="login-box">
-        <h2><i class="fas fa-spa"></i> مركز سبأ للمساج</h2>
+        <h2>
+            <i class="fas fa-spa"></i>
+            <span>مركز سبأ للمساج</span>
+        </h2>
         
         <?php if ($error): ?>
-        <div class="alert alert-error">
-            <i class="fas fa-exclamation-circle"></i> <?php echo $error; ?>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i>
+            <strong>خطأ!</strong> <?php echo htmlspecialchars($error); ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
         <?php endif; ?>
         
         <form method="POST" action="">
-            <div class="form-group">
-                <label class="form-label">اسم المستخدم</label>
-                <input type="text" name="username" class="form-control" required autofocus>
+            <div class="mb-3">
+                <label for="username" class="form-label">اسم المستخدم</label>
+                <input type="text" 
+                       class="form-control" 
+                       id="username" 
+                       name="username" 
+                       required 
+                       autofocus
+                       placeholder="أدخل اسم المستخدم">
             </div>
             
-            <div class="form-group">
-                <label class="form-label">كلمة المرور</label>
-                <input type="password" name="password" class="form-control" required>
+            <div class="mb-3">
+                <label for="password" class="form-label">كلمة المرور</label>
+                <input type="password" 
+                       class="form-control" 
+                       id="password" 
+                       name="password" 
+                       required
+                       placeholder="أدخل كلمة المرور">
             </div>
             
-            <button type="submit" class="btn btn-primary btn-block">
+            <button type="submit" class="btn btn-primary">
                 <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
             </button>
         </form>
         
-        <div style="margin-top: 20px; text-align: center;">
-            <a href="../index.php" style="color: #8B4513;">
+        <div class="login-footer">
+            <a href="../index.php">
                 <i class="fas fa-home"></i> العودة للموقع الرئيسي
             </a>
         </div>
     </div>
+
+    <!-- Bootstrap 5.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
