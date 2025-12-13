@@ -37,7 +37,7 @@ try {
 
 // الحصول على الإعدادات
 $ai_enabled = isset($s['ai_enabled']) ? (bool)$s['ai_enabled'] : (defined('AI_ENABLED') ? AI_ENABLED : false);
-$ai_provider = $s['ai_provider'] ?? (defined('AI_PROVIDER') ? AI_PROVIDER : 'claude_haiku_4_5');
+$ai_provider = $s['ai_provider'] ?? (defined('AI_PROVIDER') ? AI_PROVIDER : 'claude-3-haiku-20240307');
 $claude_key = $s['claude_api_key'] ?? null;
 
 // التحقق من تفعيل AI
@@ -65,7 +65,8 @@ if (strpos($ai_provider, 'claude') !== false) {
 
     // إعداد الطلب إلى Anthropic API
     $apiUrl = 'https://api.anthropic.com/v1/messages';
-    $model = defined('AI_DEFAULT_MODEL') ? AI_DEFAULT_MODEL : 'claude-3-5-haiku-20241022';
+    // Use a valid and recent model name.
+    $model = defined('AI_DEFAULT_MODEL') ? AI_DEFAULT_MODEL : 'claude-3-haiku-20240307';
     
     $payload = json_encode([
         'model' => $model,
@@ -105,7 +106,9 @@ if (strpos($ai_provider, 'claude') !== false) {
             $adminId = $_SESSION['admin_id'] ?? null;
             $logStmt = $conn->prepare("INSERT INTO ai_requests (admin_id, prompt, status, error_message) VALUES (?, ?, 'failed', ?)");
             $logStmt->execute([$adminId, $prompt, $err]);
-        } catch (Exception $e) {}
+        } catch (Exception $e) {
+            error_log('Failed to log AI request error to DB: ' . $e->getMessage());
+        }
         
         exit;
     }
@@ -124,7 +127,9 @@ if (strpos($ai_provider, 'claude') !== false) {
             $adminId = $_SESSION['admin_id'] ?? null;
             $logStmt = $conn->prepare("INSERT INTO ai_requests (admin_id, prompt, status, error_message) VALUES (?, ?, 'failed', ?)");
             $logStmt->execute([$adminId, $prompt, $errorMsg]);
-        } catch (Exception $e) {}
+        } catch (Exception $e) {
+            error_log('Failed to log AI API error to DB: ' . $e->getMessage());
+        }
         
         exit;
     }
@@ -145,7 +150,9 @@ if (strpos($ai_provider, 'claude') !== false) {
             $responseText = $responseData['content'][0]['text'];
             $logStmt = $conn->prepare("INSERT INTO ai_requests (admin_id, prompt, response, model, status) VALUES (?, ?, ?, ?, 'completed')");
             $logStmt->execute([$adminId, $prompt, $responseText, $responseData['model']]);
-        } catch (Exception $e) {}
+        } catch (Exception $e) {
+            error_log('Failed to log successful AI request to DB: ' . $e->getMessage());
+        }
         
         echo json_encode($response, JSON_UNESCAPED_UNICODE);
         exit;
