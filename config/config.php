@@ -34,10 +34,11 @@ ini_set('display_errors', 0);
 error_reporting(E_ALL & ~E_NOTICE);
 
 // إعدادات AI (افتراضية) - يمكن تجاوزها من خلال جدول الإعدادات في قاعدة البيانات
-define('AI_ENABLED', true); // تفعيل افتراضي لجميع العملاء
-define('AI_PROVIDER', 'claude_haiku_4_5');
-define('AI_DEFAULT_MODEL', 'claude_haiku_4_5');
+define('AI_ENABLED', false); // تعطيل افتراضي (يجب تفعيله من الإعدادات)
+define('AI_PROVIDER', 'claude_haiku_4_5'); // مزود الخدمة الافتراضي
+define('AI_DEFAULT_MODEL', 'claude-3-5-haiku-20241022'); // نموذج Claude الافتراضي
 // ملاحظة: مفاتيح API يجب حفظها في جدول settings تحت المفتاح 'claude_api_key'
+// لا تضع مفتاح API مباشرة في الكود!
 // دوال مساعدة
 function sanitize($input) {
     return htmlspecialchars(strip_tags(trim($input)));

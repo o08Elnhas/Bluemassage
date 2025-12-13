@@ -55,6 +55,20 @@ CREATE TABLE settings (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- جدول طلبات AI (تسجيل الطلبات والردود)
+CREATE TABLE ai_requests (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    admin_id INT,
+    prompt TEXT NOT NULL,
+    response TEXT,
+    model VARCHAR(100),
+    status ENUM('pending', 'completed', 'failed') DEFAULT 'pending',
+    error_message TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (admin_id) REFERENCES admins(id) ON DELETE SET NULL
+);
+
 -- إدراج بيانات أولية
 -- كلمة مرور المشرف الافتراضي: admin123 (يجب تغييرها بعد التثبيت)
 INSERT INTO admins (username, password_hash, email, full_name, role) 
@@ -80,4 +94,7 @@ INSERT INTO settings (setting_key, setting_value, setting_group) VALUES
 ('working_hours', 'خدمة منزلية وفندقية راقية للرجال والنساء', 'general'),
 ('facebook_page', 'facebook.com/SabaSpaCenter', 'social'),
 ('booking_notification', '1', 'notifications'),
-('facebook_pixel', '', 'facebook');
+('facebook_pixel', '', 'facebook'),
+('ai_enabled', '0', 'ai'),
+('ai_provider', 'claude_haiku_4_5', 'ai'),
+('claude_api_key', '', 'ai');
