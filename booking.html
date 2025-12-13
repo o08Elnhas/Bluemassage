@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>احجز موعدك - سبأ للمساج بجدة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <i class="fas fa-spa"></i>
+                <span>سبأ للمساج بجدة</span>
+            </div>
+            <ul class="navbar-menu">
+                <li><a href="index.html">الرئيسية</a></li>
+                <li><a href="index.html#offers">العروض</a></li>
+                <li><a href="index.html#about">عن المركز</a></li>
+                <li><a href="index.html#contact">التواصل</a></li>
+                <li><a href="booking.html" class="btn-booking">احجز الآن</a></li>
+                <li><a href="admin/login.php" class="btn-admin">لوحة التحكم</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- قسم الحجوزات -->
+    <section class="booking-section">
+        <div class="container">
+            <h1>احجز خدمتك الآن</h1>
+            <p class="subtitle">اختر الخدمة المناسبة وأدخل بيانات التواصل الخاصة بك</p>
+
+            <div class="booking-form-wrapper">
+                <form id="bookingForm" class="booking-form">
+                    <!-- اختيار الخدمة -->
+                    <div class="form-group">
+                        <label for="offer">اختر الخدمة</label>
+                        <select id="offer" name="offer_id" required>
+                            <option value="">-- اختر خدمة --</option>
+                        </select>
+                        <small style="color: #666; margin-top: 5px; display: block;">اختر الخدمة التي تريدها من القائمة أعلاه</small>
+                    </div>
+
+                    <!-- بيانات العميل -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">اسمك الكامل</label>
+                            <input type="text" id="name" name="customer_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">رقم الواتساب</label>
+                            <input type="tel" id="phone" name="phone_number" placeholder="+966..." required>
+                        </div>
+                    </div>
+
+                    <!-- العنوان -->
+                    <div class="form-group">
+                        <label for="address">العنوان</label>
+                        <input type="text" id="address" name="address" placeholder="أدخل عنوانك أو اختره من الخريطة" required>
+                    </div>
+
+                    <!-- الخريطة -->
+                    <div class="form-group">
+                        <label>اختر الموقع من الخريطة (اختياري)</label>
+                        <div id="map" class="map-container"></div>
+                        <small style="color: #666; margin-top: 5px; display: block;">انقر على الخريطة لاختيار موقعك</small>
+                    </div>
+
+                    <!-- ملاحظات -->
+                    <div class="form-group">
+                        <label for="notes">ملاحظات إضافية</label>
+                        <textarea id="notes" name="notes" rows="3" placeholder="أي متطلبات أو تفاصيل إضافية..."></textarea>
+                    </div>
+
+                    <!-- الموافقة -->
+                    <div class="form-group checkbox">
+                        <input type="checkbox" id="agree" name="agree" required>
+                        <label for="agree">أوافق على إرسال بيانات الحجز عبر واتساب</label>
+                    </div>
+
+                    <!-- زر الإرسال -->
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fab fa-whatsapp"></i> إرسال الحجز عبر واتساب
+                    </button>
+                </form>
+
+                <!-- معلومات إضافية -->
+                <div class="booking-info">
+                    <h3><i class="fas fa-info-circle"></i> معلومات التواصل</h3>
+                    <ul>
+                        <li>
+                            <i class="fab fa-whatsapp"></i>
+                            <a href="https://wa.me/966593591648" target="_blank">+966 59 359 1648</a>
+                        </li>
+                        <li>
+                            <i class="fab fa-whatsapp"></i>
+                            <a href="https://wa.me/966537993624" target="_blank">+966 53 799 3624</a>
+                        </li>
+                        <li>
+                            <i class="fab fa-facebook"></i>
+                            <a href="https://facebook.com/SabaSpaCenter" target="_blank">صفحة الفيسبوك</a>
+                        </li>
+                    </ul>
+                    
+                    <h3 style="margin-top: 30px;"><i class="fas fa-check-circle"></i> الخدمات</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="padding: 8px 0;"><i class="fas fa-check" style="color: #4CAF50; margin-left: 10px;"></i> خدمة منزلية وفندقية</li>
+                        <li style="padding: 8px 0;"><i class="fas fa-check" style="color: #4CAF50; margin-left: 10px;"></i> للرجال والنساء</li>
+                        <li style="padding: 8px 0;"><i class="fas fa-check" style="color: #4CAF50; margin-left: 10px;"></i> جميع أنحاء جدة</li>
+                        <li style="padding: 8px 0;"><i class="fas fa-check" style="color: #4CAF50; margin-left: 10px;"></i> أخصائيات بخبرة عالية</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- التذييل -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 سبأ للمساج بجدة. جميع الحقوق محفوظة.</p>
+            <div class="social-links">
+                <a href="https://facebook.com/SabaSpaCenter" target="_blank" title="فيسبوك"><i class="fab fa-facebook"></i></a>
+                <a href="https://wa.me/966593591648" target="_blank" title="واتساب"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/booking.js"></script>
+</body>
+</html>
