@@ -148,6 +148,33 @@ foreach ($settingsArray as $setting) {
                 </button>
             </form>
         </div>
+
+        <!-- إعدادات AI -->
+        <div class="admin-section">
+            <h2><i class="fas fa-robot"></i> إعدادات AI</h2>
+            
+            <form class="ajax-form" action="api/save-settings.php" method="POST">
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="ai_enabled" name="ai_enabled" value="1" <?php echo ((isset($settings['ai_enabled']) && $settings['ai_enabled']) || (defined('AI_ENABLED') && AI_ENABLED)) ? 'checked' : ''; ?>>
+                    <label for="ai_enabled">تفعيل Claude Haiku 4.5 لجميع العملاء</label>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">مزود AI (افتراضي)</label>
+                    <input type="text" name="ai_provider" class="form-control" value="<?php echo htmlspecialchars($settings['ai_provider'] ?? (defined('AI_PROVIDER') ? AI_PROVIDER : 'claude_haiku_4_5')); ?>" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">مفتاح API لـ Claude (سري)</label>
+                    <input type="password" name="claude_api_key" class="form-control" value="<?php echo htmlspecialchars($settings['claude_api_key'] ?? ''); ?>">
+                    <small style="color:#666;">أدخل مفتاح API الخاص بمزود Claude هنا. اتركه فارغاً لاستخدام وضع الاختبار.</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> حفظ إعدادات AI
+                </button>
+            </form>
+        </div>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

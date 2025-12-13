@@ -4,7 +4,8 @@ session_start();
 
 // إعدادات الموقع
 define('SITE_NAME', 'سبأ للمساج بجدة');
-define('SITE_URL', 'http://localhost/saba-massage-center');
+// اضبط مسار الموقع المحلي (تأكد من تطابق المجلد المحلي)
+define('SITE_URL', 'http://localhost/saba_massage_center');
 define('ADMIN_URL', SITE_URL . '/admin');
 
 // إعدادات قاعدة البيانات
@@ -32,6 +33,11 @@ date_default_timezone_set('Asia/Riyadh');
 ini_set('display_errors', 0);
 error_reporting(E_ALL & ~E_NOTICE);
 
+// إعدادات AI (افتراضية) - يمكن تجاوزها من خلال جدول الإعدادات في قاعدة البيانات
+define('AI_ENABLED', true); // تفعيل افتراضي لجميع العملاء
+define('AI_PROVIDER', 'claude_haiku_4_5');
+define('AI_DEFAULT_MODEL', 'claude_haiku_4_5');
+// ملاحظة: مفاتيح API يجب حفظها في جدول settings تحت المفتاح 'claude_api_key'
 // دوال مساعدة
 function sanitize($input) {
     return htmlspecialchars(strip_tags(trim($input)));

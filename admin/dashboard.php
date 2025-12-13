@@ -86,6 +86,13 @@ $recentBookings = $recentStmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
         </div>
 
+        <!-- زر اختبار AI -->
+        <div style="margin-bottom: 20px;">
+            <button id="testAiBtn" class="btn btn-success" style="background: #4CAF50;">
+                <i class="fas fa-robot"></i> اختبار اتصال Claude AI
+            </button>
+        </div>
+
         <!-- بطاقات الإحصائيات -->
         <div class="stats-cards">
             <div class="stat-card">
@@ -190,6 +197,126 @@ $recentBookings = $recentStmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
     </main>
 
+    <!-- Modal اختبار AI -->
+    <div id="aiTestModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; flex-display: flex; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 8px; padding: 30px; max-width: 500px; width: 90%; box-shadow: 0 4px 20px rgba(0,0,0,0.3); direction: rtl; text-align: right;">
+            <h2 style="margin-top: 0; color: #333;">
+                <i class="fas fa-robot"></i> اختبار Claude AI
+            </h2>
+            
+            <div id="aiStatus" style="margin-bottom: 20px; padding: 10px; border-radius: 4px; display: none;">
+                <span id="aiStatusText"></span>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">نص الاختبار:</label>
+                <textarea id="aiPrompt" placeholder="أدخل نص الطلب هنا..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-family: Cairo, sans-serif; resize: vertical; min-height: 100px;"></textarea>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">النتيجة:</label>
+                <div id="aiResult" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; background: #f9f9f9; min-height: 80px; max-height: 200px; overflow-y: auto; word-wrap: break-word;">
+                    <span style="color: #999;">سيظهر الرد هنا...</span>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 10px; justify-content: flex-start;">
+                <button id="aiSendBtn" onclick="sendAiTest()" style="flex: 1; padding: 10px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                    <i class="fas fa-paper-plane"></i> إرسال
+                </button>
+                <button onclick="closeAiModal()" style="flex: 1; padding: 10px; background: #999; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script src="../assets/js/admin.js"></script>
+    <script>
+        // فتح modal اختبار AI
+        document.getElementById('testAiBtn')?.addEventListener('click', function() {
+            document.getElementById('aiTestModal').style.display = 'flex';
+            document.getElementById('aiPrompt').focus();
+        });
+
+        // إغلاق modal
+        function closeAiModal() {
+            document.getElementById('aiTestModal').style.display = 'none';
+            document.getElementById('aiPrompt').value = '';
+            document.getElementById('aiResult').innerHTML = '<span style="color: #999;">سيظهر الرد هنا...</span>';
+            document.getElementById('aiStatus').style.display = 'none';
+        }
+
+        // إرسال طلب اختبار AI
+        async function sendAiTest() {
+            const prompt = document.getElementById('aiPrompt').value.trim();
+            const statusDiv = document.getElementById('aiStatus');
+            const resultDiv = document.getElementById('aiResult');
+            const sendBtn = document.getElementById('aiSendBtn');
+
+            if (!prompt) {
+                showStatus('خطأ: يرجى إدخال نص الطلب', 'error');
+                return;
+            }
+
+            sendBtn.disabled = true;
+            showStatus('جاري الإرسال...', 'info');
+            resultDiv.innerHTML = '<span style="color: #999;">انتظر قليلاً...</span>';
+
+            try {
+                const formData = new FormData();
+                formData.append('prompt', prompt);
+
+                const response = await fetch('../api/ai_request.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus('تم الاتصال بنجاح! ✓', 'success');
+                    resultDiv.innerHTML = '<pre style="margin: 0; white-space: pre-wrap; word-wrap: break-word; color: #333;">' + 
+                        JSON.stringify(data.data, null, 2) + '</pre>';
+                } else {
+                    showStatus('خطأ: ' + (data.message || 'فشل الاتصال'), 'error');
+                    resultDiv.innerHTML = '<span style="color: #d32f2f;">' + (data.message || 'لا توجد تفاصيل إضافية') + '</span>';
+                }
+            } catch (error) {
+                showStatus('خطأ شبكة: ' + error.message, 'error');
+                resultDiv.innerHTML = '<span style="color: #d32f2f;">خطأ في الاتصال بالخادم</span>';
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        // عرض رسالة الحالة
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('aiStatus');
+            const statusText = document.getElementById('aiStatusText');
+            
+            statusDiv.style.display = 'block';
+            statusText.textContent = message;
+            
+            if (type === 'success') {
+                statusDiv.style.background = '#d4edda';
+                statusDiv.style.color = '#155724';
+                statusDiv.style.border = '1px solid #c3e6cb';
+            } else if (type === 'error') {
+                statusDiv.style.background = '#f8d7da';
+                statusDiv.style.color = '#721c24';
+                statusDiv.style.border = '1px solid #f5c6cb';
+            } else {
+                statusDiv.style.background = '#e7f3ff';
+                statusDiv.style.color = '#0c5aa0';
+                statusDiv.style.border = '1px solid #b3d9ff';
+            }
+        }
+
+        // إغلاق modal عند الضغط خارجه
+        document.getElementById('aiTestModal').addEventListener('click', function(e) {
+            if (e.target === this) closeAiModal();
+        });
+    </script>
 </body>
 </html>
