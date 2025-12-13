@@ -13,7 +13,7 @@ if (!isLoggedIn()) {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'DELETE' || !isset($_GET['id'])) {
+if ($_SERVER['REQUEST_METHOD'] !== 'DELETE' && !isset($_GET['id'])) {
     $response['message'] = 'طريقة الطلب غير مدعومة أو المعرف مفقود.';
     echo json_encode($response, JSON_UNESCAPED_UNICODE);
     exit;
